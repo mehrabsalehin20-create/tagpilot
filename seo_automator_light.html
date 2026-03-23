@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TagPilot — SEO Tag Automator</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #f5f3ef;
+    --bg2:      #ffffff;
+    --bg3:      #f0ede8;
+    --bg4:      #e8e4dd;
+    --border:   #e2ddd6;
+    --border2:  #d0c9bf;
+    --text:     #1a1714;
+    --text2:    #6b6460;
+    --text3:    #a8a29c;
+    --accent:   #e8500a;
+    --accent2:  #f97316;
+    --blue:     #2563eb;
+    --green:    #16a34a;
+    --red:      #dc2626;
+    --amber:    #d97706;
+    --purple:   #7c3aed;
+    --font:     'Plus Jakarta Sans', sans-serif;
+    --mono:     'JetBrains Mono', monospace;
+    --r:        10px;
+    --r-lg:     16px;
+    --shadow:   0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md:0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+
+  .logo {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+  }
+
+  .logo-mark {
+    width: 30px; height: 30px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: white;
+    font-weight: 800;
+  }
+
+  .nav-links { display: flex; align-items: center; gap: 28px; }
+  .nav-links a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text2);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 9px 20px;
+    border-radius: var(--r);
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: #d4470a; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(232,80,10,0.25); }
+
+  /* TABS */
+  .tab-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 40px;
+    gap: 0;
+  }
+
+  .tab {
+    padding: 14px 20px;
+    border: none;
+    background: transparent;
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    margin-bottom: -1px;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===== LANDING ===== */
+  .hero {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 40px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .hero-left {}
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff5f0;
+    border: 1.5px solid #fbd0b8;
+    color: var(--accent);
+    padding: 10px 20px;
+    border-radius: 100px;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 28px;
+    font-family: var(--mono);
+    box-shadow: 0 2px 10px rgba(232,80,10,0.13);
+  }
+
+  .hero-tag-dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .hero h1 {
+    font-size: clamp(36px, 4.5vw, 56px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero p {
+    font-size: 17px;
+    color: var(--text2);
+    line-height: 1.7;
+    margin-bottom: 36px;
+    font-weight: 400;
+  }
+
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 13px 28px;
+    border-radius: var(--r);
+    font-family: var(--font);
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary:hover { background: #d4470a; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(232,80,10,0.25); }
+
+  .btn-outline {
+    background: white;
+    color: var(--text);
+    border: 1px solid var(--border2);
+    padding: 13px 24px;
+    border-radius: var(--r);
+    font-family: var(--font);
+    font-size: 14.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-outline:hover { border-color: var(--text2); background: var(--bg3); }
+
+  /* HERO CARD */
+  .hero-right {}
+
+  .hero-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  .hero-card-header {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .window-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  .hero-card-body { padding: 20px; }
+
+  .scan-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .scan-input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .scan-input:focus { border-color: var(--accent); background: white; }
+  .scan-input::placeholder { color: var(--text3); }
+
+  .scan-btn-sm {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* MINI ISSUE LIST */
+  .mini-issue {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+  }
+
+  .mini-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .mini-label { font-size: 12.5px; font-weight: 500; flex: 1; }
+  .mini-tag { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+
+  .mini-fix {
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--mono);
+    padding: 3px 9px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    background: #fff0eb;
+    color: var(--accent);
+    border: 1px solid #fbd0b8;
+  }
+
+  /* TRUST STRIP */
+  .trust-strip {
+    background: white;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 40px;
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .trust-stat { text-align: center; }
+  .trust-num {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--text);
+  }
+  .trust-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* STEPS */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 72px 40px;
+  }
+
+  .section-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  .section-title {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin-bottom: 48px;
+    color: var(--text);
+    line-height: 1.05;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .step-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 36px 32px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s, transform 0.2s;
+    position: relative;
+  }
+  .step-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+  .step-num-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .step-icon-box {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+
+  .step-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .step-card p {
+    font-size: 13.5px;
+    color: var(--text2);
+    line-height: 1.65;
+  }
+
+  /* PRICING */
+  .pricing-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 0 40px 80px;
+  }
+
+  .pricing-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 44px;
+    width: 380px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pricing-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .price-tag {
+    display: inline-block;
+    background: #fff0eb;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    letter-spacing: 0.5px;
+    margin-bottom: 20px;
+    border: 1px solid #fbd0b8;
+  }
+
+  .price-num {
+    font-size: 72px;
+    font-weight: 800;
+    letter-spacing: -4px;
+    line-height: 1;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .price-sub { font-size: 14px; color: var(--text2); margin-bottom: 32px; }
+
+  .price-list { list-style: none; margin-bottom: 32px; }
+  .price-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--bg3);
+    font-size: 14px;
+    color: var(--text2);
+  }
+  .price-list li:last-child { border: none; }
+  .chk { color: var(--green); font-size: 13px; font-weight: 700; }
+
+  /* ===== DASHBOARD ===== */
+  .dash-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 101px);
+  }
+
+  .sidebar {
+    background: white;
+    border-right: 1px solid var(--border);
+    padding: 20px 12px;
+  }
+
+  .sidebar-group { margin-bottom: 24px; }
+
+  .sidebar-group-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 0 10px;
+    margin-bottom: 6px;
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.12s;
+    margin-bottom: 1px;
+    text-decoration: none;
+  }
+  .sidebar-link:hover { background: var(--bg3); color: var(--text); }
+  .sidebar-link.active { background: #fff0eb; color: var(--accent); font-weight: 600; }
+
+  .sb-icon { font-size: 15px; width: 18px; text-align: center; }
+
+  .sb-badge {
+    margin-left: auto;
+    background: var(--red);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 100px;
+    font-family: var(--mono);
+  }
+
+  .main {
+    padding: 32px;
+    background: var(--bg);
+  }
+
+  .main-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .main-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .main-sub { font-size: 13px; color: var(--text2); }
+
+  /* METRIC CARDS */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .metric {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.15s;
+  }
+  .metric:hover { box-shadow: var(--shadow-md); }
+
+  .metric-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .metric-val {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 5px;
+  }
+
+  .metric-hint { font-size: 12px; color: var(--text2); }
+  .val-amber { color: var(--amber); }
+  .val-red { color: var(--red); }
+  .val-green { color: var(--green); }
+  .val-blue { color: var(--blue); }
+
+  /* TABLE */
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .tbl-head {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 100px;
+    padding: 10px 20px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  .tbl-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 100px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .tbl-row:last-child { border-bottom: none; }
+  .tbl-row:hover { background: var(--bg3); }
+
+  .site-n { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .site-u { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .pill-good { background: #f0fdf4; color: var(--green); border: 1px solid #bbf7d0; }
+  .pill-warn { background: #fffbeb; color: var(--amber); border: 1px solid #fde68a; }
+  .pill-bad  { background: #fef2f2; color: var(--red); border: 1px solid #fecaca; }
+
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .live-dot.on  { background: var(--green); box-shadow: 0 0 5px var(--green); }
+  .live-dot.off { background: var(--amber); }
+  .live-dot.err { background: var(--red); }
+
+  .tbl-btn {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .tbl-btn:hover { border-color: var(--accent); color: var(--accent); background: #fff5f0; }
+
+  .act-log-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  .act-log-row:last-child { border-bottom: none; }
+  .act-log-row:hover { background: var(--bg3); }
+
+  .act-badge {
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-right: 12px;
+    border: 1px solid;
+  }
+
+  .act-badge.deployed { background: #f0fdf4; color: var(--green); border-color: #bbf7d0; }
+  .act-badge.scanned  { background: #fffbeb; color: var(--amber); border-color: #fde68a; }
+  .act-badge.added    { background: #eff6ff; color: var(--blue); border-color: #bfdbfe; }
+
+  .deploy-all {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: var(--r);
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .deploy-all:hover { background: #d4470a; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(232,80,10,0.25); }
+
+  /* ===== AUDIT ===== */
+  .audit-2col {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .filter-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid;
+    font-family: var(--mono);
+    cursor: pointer;
+  }
+
+  .chip.crit  { background: #fef2f2; color: var(--red); border-color: #fecaca; }
+  .chip.warn  { background: #fffbeb; color: var(--amber); border-color: #fde68a; }
+  .chip.info  { background: #eff6ff; color: var(--blue); border-color: #bfdbfe; }
+  .chip.pass  { background: #f0fdf4; color: var(--green); border-color: #bbf7d0; }
+
+  .audit-items { display: flex; flex-direction: column; gap: 8px; }
+
+  .audit-item {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.12s;
+    box-shadow: var(--shadow);
+  }
+  .audit-item:hover { border-color: var(--border2); box-shadow: var(--shadow-md); }
+  .audit-item.sel { border-color: var(--accent); background: #fffaf8; }
+
+  .sev-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .sev-crit { background: var(--red); }
+  .sev-warn { background: var(--amber); }
+  .sev-info { background: var(--blue); }
+  .sev-ok   { background: var(--green); }
+
+  .audit-body { flex: 1; }
+
+  .audit-tag-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 3px;
+    font-weight: 500;
+  }
+
+  .audit-title-text {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .audit-desc-text {
+    font-size: 12.5px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .fix-btn {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: var(--mono);
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+
+  .fix-deploy { background: #fff0eb; color: var(--accent); border-color: #fbd0b8; }
+  .fix-deploy:hover { background: var(--accent); color: white; border-color: var(--accent); }
+  .fix-pass   { background: #f0fdf4; color: var(--green); border-color: #bbf7d0; cursor: default; }
+
+  /* DETAIL PANEL */
+  .detail {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 22px;
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    box-shadow: var(--shadow);
+  }
+
+  .detail-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 18px;
+    letter-spacing: -0.2px;
+  }
+
+  .score-center {
+    text-align: center;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .big-num {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -3px;
+    line-height: 1;
+    color: var(--amber);
+  }
+
+  .big-num-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  .score-progress {
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 100px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .score-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--amber));
+    border-radius: 100px;
+    width: 64%;
+  }
+
+  .breakdown-tbl { width: 100%; margin-bottom: 16px; }
+  .breakdown-tbl td {
+    padding: 8px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--bg3);
+  }
+  .breakdown-tbl tr:last-child td { border: none; }
+  .breakdown-tbl td:first-child { color: var(--text2); }
+  .breakdown-tbl td:last-child { text-align: right; font-family: var(--mono); font-size: 12px; font-weight: 500; }
+
+  .snippet-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 14px;
+  }
+
+  .snippet-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .snippet-code {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    word-break: break-all;
+    line-height: 1.5;
+  }
+
+  .copy-btn {
+    width: 100%;
+    margin-top: 8px;
+    background: white;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 7px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.12s;
+    letter-spacing: 0.3px;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== ONBOARDING ===== */
+  .onboard-wrap {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 48px 40px;
+  }
+
+  .onboard-progress {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 48px;
+  }
+
+  .prog-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .prog-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    border: 2px solid;
+    font-family: var(--mono);
+  }
+
+  .prog-num.done { background: var(--green); border-color: var(--green); color: white; }
+  .prog-num.curr { background: var(--accent); border-color: var(--accent); color: white; }
+  .prog-num.todo { background: white; border-color: var(--border2); color: var(--text3); }
+
+  .prog-label { font-size: 11px; color: var(--text2); font-weight: 500; text-align: center; }
+
+  .prog-line {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    margin-top: -20px;
+    max-width: 60px;
+  }
+
+  .prog-line.done { background: var(--green); }
+
+  .ob-step {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 28px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+
+  .ob-step.done { opacity: 0.65; }
+  .ob-step.active { border-color: var(--accent); }
+
+  .ob-step-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .ob-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--mono);
+    flex-shrink: 0;
+  }
+
+  .ob-num.done { background: #f0fdf4; color: var(--green); border: 1.5px solid #bbf7d0; }
+  .ob-num.curr { background: #fff0eb; color: var(--accent); border: 1.5px solid #fbd0b8; }
+  .ob-num.todo { background: var(--bg3); color: var(--text3); border: 1.5px solid var(--border); }
+
+  .ob-step-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .ob-step p {
+    font-size: 13.5px;
+    color: var(--text2);
+    line-height: 1.65;
+    margin-bottom: 16px;
+  }
+
+  .platform-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+
+  .platform-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .platform-row:hover { border-color: var(--border2); background: var(--bg4); }
+
+  .platform-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
+  .platform-where { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+
+  /* FEATURE STRIP */
+  .feature-strip {
+    background: white;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+  }
+
+  .feature-strip-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+    align-items: center;
+    gap: 0;
+  }
+
+  .feat-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 28px 20px;
+  }
+
+  .feat-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .feat-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    letter-spacing: -0.2px;
+  }
+
+  .feat-desc {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.55;
+  }
+
+  .feat-divider {
+    width: 1px;
+    height: 60px;
+    background: var(--border);
+  }
+
+  /* BIGGER STEP CARDS */
+  .step-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .step-card p {
+    font-size: 14.5px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .step-icon-box {
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .feature-strip-inner { grid-template-columns: 1fr; }
+    .feat-divider { display: none; }
+  }
+    .hero { grid-template-columns: 1fr; gap: 40px; padding: 48px 20px; }
+    .hero-right { display: none; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .dash-layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .audit-2col { grid-template-columns: 1fr; }
+    .trust-strip { gap: 30px; flex-wrap: wrap; }
+    nav { padding: 0 20px; }
+    .tab-bar { padding: 0 20px; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-mark">T</div>
+    TagPilot
+  </div>
+  <div class="nav-links">
+    <a href="#">Features</a>
+    <a href="#">Pricing</a>
+    <a href="#">Docs</a>
+  </div>
+  <button class="nav-btn" onclick="switchTab('onboard')">Get started free →</button>
+</nav>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="switchTab('landing')">Landing page</button>
+  <button class="tab" onclick="switchTab('dashboard')">Dashboard</button>
+  <button class="tab" onclick="switchTab('audit')">Audit report</button>
+  <button class="tab" onclick="switchTab('onboard')">Onboarding</button>
+</div>
+
+<!-- LANDING -->
+<div id="view-landing" class="view active">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-tag">
+        <div class="hero-tag-dot"></div>
+        live · $2/month
+      </div>
+      <h1>Automate your<br><em>SEO tags</em><br>without any developer.</h1>
+      <p>Paste one script on your site. We find every missing tag and deploy the fixes automatically — meta, schema, Open Graph, everything. No developer, ever again.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="switchTab('onboard')">Start free scan →</button>
+        <button class="btn-outline" onclick="switchTab('dashboard')">See dashboard</button>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-card">
+        <div class="hero-card-header">
+          <div class="window-dot" style="background:#ff5f57"></div>
+          <div class="window-dot" style="background:#febc2e"></div>
+          <div class="window-dot" style="background:#28c840"></div>
+          <span style="margin-left:8px; font-family: var(--mono); font-size:11px; color: var(--text3)">tagpilot.io/audit</span>
+        </div>
+        <div class="hero-card-body">
+          <div class="scan-row">
+            <input class="scan-input" placeholder="https://yourwebsite.com" value="mycoffeeshop.com">
+            <button class="scan-btn-sm" onclick="switchTab('audit')">Scan →</button>
+          </div>
+          <div style="font-family:var(--mono); font-size:10px; color:var(--text3); margin-bottom:14px; letter-spacing:0.5px;">// 7 issues found — score 64/100</div>
+          <div class="mini-issue">
+            <div class="mini-dot" style="background:var(--red)"></div>
+            <div class="mini-label">Missing meta description</div>
+            <div class="mini-tag">&lt;meta&gt;</div>
+            <button class="mini-fix">Fix</button>
+          </div>
+          <div class="mini-issue">
+            <div class="mini-dot" style="background:var(--red)"></div>
+            <div class="mini-label">No schema markup found</div>
+            <div class="mini-tag">&lt;ld+json&gt;</div>
+            <button class="mini-fix">Fix</button>
+          </div>
+          <div class="mini-issue">
+            <div class="mini-dot" style="background:var(--amber)"></div>
+            <div class="mini-label">Open Graph image missing</div>
+            <div class="mini-tag">&lt;og:image&gt;</div>
+            <button class="mini-fix">Fix</button>
+          </div>
+          <div class="mini-issue" style="background:#f0fdf4; border-color:#bbf7d0;">
+            <div class="mini-dot" style="background:var(--green)"></div>
+            <div class="mini-label" style="color:var(--green)">Page titles — all passing</div>
+            <div class="mini-tag">&lt;title&gt;</div>
+            <span style="font-size:11px; color:var(--green); font-weight:700;">✓</span>
+          </div>
+          <button class="btn-primary" style="width:100%; margin-top:14px; font-size:13px; padding:11px" onclick="switchTab('audit')">Deploy all fixes — 1 click</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feature-strip">
+    <div class="feature-strip-inner">
+      <div class="feat-item">
+        <div class="feat-icon" style="background:#fff0eb; color:var(--accent)">⚡</div>
+        <div>
+          <div class="feat-title">Deploy in seconds</div>
+          <div class="feat-desc">Tags go live the moment you click. No waiting, no redeployment.</div>
+        </div>
+      </div>
+      <div class="feat-divider"></div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:#f0fdf4; color:var(--green)">🔍</div>
+        <div>
+          <div class="feat-title">Full site audit</div>
+          <div class="feat-desc">We scan every page and rank issues by how much they hurt your rankings.</div>
+        </div>
+      </div>
+      <div class="feat-divider"></div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:#eff6ff; color:var(--blue)">🤖</div>
+        <div>
+          <div class="feat-title">Google sees it too</div>
+          <div class="feat-desc">Our bot layer ensures Googlebot reads every tag, not just real visitors.</div>
+        </div>
+      </div>
+      <div class="feat-divider"></div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:#faf5ff; color:var(--purple)">♾️</div>
+        <div>
+          <div class="feat-title">Auto-tags new pages</div>
+          <div class="feat-desc">Add a page to your site — we detect it and tag it automatically.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-eyebrow">how it works</div>
+    <div class="section-title">Three steps.<br>Then never again.</div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num-label">01 —</div>
+        <div class="step-icon-box" style="background:#fff0eb">📋</div>
+        <h3>Paste one script</h3>
+        <p>Copy one line into your site's settings box. Works on every platform — WordPress, Shopify, Wix, Webflow, custom code. 2 minutes.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num-label">02 —</div>
+        <div class="step-icon-box" style="background:#eff6ff">🔍</div>
+        <h3>We scan everything</h3>
+        <p>Our system crawls your full site and produces a complete audit — every missing tag, ranked by how much it hurts your rankings.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num-label">03 —</div>
+        <div class="step-icon-box" style="background:#f0fdf4">🚀</div>
+        <h3>Deploy in one click</h3>
+        <p>Click Deploy. Tags go live instantly. New pages get tagged automatically. You never touch SEO tags again.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pricing-wrap">
+    <div class="pricing-card">
+      <div class="price-tag">PRO PLAN</div>
+      <div class="price-num">$2</div>
+      <div class="price-sub">per month · cancel anytime · no contracts</div>
+      <ul class="price-list">
+        <li><span class="chk">✓</span> Unlimited websites</li>
+        <li><span class="chk">✓</span> All tag types (meta, OG, schema, robots, canonical)</li>
+        <li><span class="chk">✓</span> Auto-deploy on new pages</li>
+        <li><span class="chk">✓</span> Google Bot compatibility layer</li>
+        <li><span class="chk">✓</span> Full audit reports</li>
+        <li><span class="chk">✓</span> Dashboard access forever</li>
+      </ul>
+      <button class="btn-primary" style="width:100%; font-size:15px; padding:14px" onclick="switchTab('onboard')">Get started — $2/month</button>
+      <div style="text-align:center; margin-top:12px; font-family:var(--mono); font-size:11px; color:var(--text3)">Free scan always free · No card to try</div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="view-dashboard" class="view">
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sidebar-group">
+        <div class="sidebar-group-label">Main</div>
+        <div class="sidebar-link active"><span class="sb-icon">⊞</span> Overview</div>
+        <div class="sidebar-link" onclick="switchTab('audit')"><span class="sb-icon">◎</span> Audit Reports <span class="sb-badge">3</span></div>
+        <div class="sidebar-link"><span class="sb-icon">⚡</span> Deploy Tags</div>
+        <div class="sidebar-link"><span class="sb-icon">◈</span> Sites</div>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-group-label">Account</div>
+        <div class="sidebar-link"><span class="sb-icon">◻</span> Settings</div>
+        <div class="sidebar-link"><span class="sb-icon">$</span> Billing</div>
+        <div class="sidebar-link"><span class="sb-icon">?</span> Help</div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="main-header">
+        <div>
+          <div class="main-title">Overview</div>
+          <div class="main-sub">3 sites tracked · Last scan 2 hours ago</div>
+        </div>
+        <button class="deploy-all">⚡ Deploy all fixes</button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-eyebrow">avg seo score</div>
+          <div class="metric-val val-amber">64</div>
+          <div class="metric-hint">across all sites</div>
+        </div>
+        <div class="metric">
+          <div class="metric-eyebrow">critical issues</div>
+          <div class="metric-val val-red">7</div>
+          <div class="metric-hint">need immediate fix</div>
+        </div>
+        <div class="metric">
+          <div class="metric-eyebrow">tags deployed</div>
+          <div class="metric-val val-green">142</div>
+          <div class="metric-hint">this month</div>
+        </div>
+        <div class="metric">
+          <div class="metric-eyebrow">sites live</div>
+          <div class="metric-val val-blue">3</div>
+          <div class="metric-hint">script active</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-head">
+          <div class="card-title">Your sites</div>
+          <button class="tbl-btn">+ Add site</button>
+        </div>
+        <div class="tbl-head">
+          <span>Site</span><span>SEO Score</span><span>Issues</span><span>Script</span><span>Action</span>
+        </div>
+        <div class="tbl-row" onclick="switchTab('audit')">
+          <div><div class="site-n">My Coffee Shop</div><div class="site-u">mycoffeeshop.com</div></div>
+          <div><span class="pill pill-warn">64 / 100</span></div>
+          <div style="font-size:13px; color:var(--red); font-weight:500">7 critical</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--green);font-weight:500"><div class="live-dot on"></div> Live</div>
+          <div><button class="tbl-btn" style="border-color:#fbd0b8;color:var(--accent);background:#fff5f0">View report</button></div>
+        </div>
+        <div class="tbl-row">
+          <div><div class="site-n">Portfolio Site</div><div class="site-u">janesmith.design</div></div>
+          <div><span class="pill pill-good">88 / 100</span></div>
+          <div style="font-size:13px; color:var(--text2)">2 warnings</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--green);font-weight:500"><div class="live-dot on"></div> Live</div>
+          <div><button class="tbl-btn">View report</button></div>
+        </div>
+        <div class="tbl-row">
+          <div><div class="site-n">Online Store</div><div class="site-u">shopbright.io</div></div>
+          <div><span class="pill pill-bad">41 / 100</span></div>
+          <div style="font-size:13px; color:var(--red); font-weight:500">14 critical</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--amber);font-weight:500"><div class="live-dot off"></div> Pending</div>
+          <div><button class="tbl-btn">View report</button></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Recent activity</div></div>
+        <div class="act-log-row">
+          <div style="display:flex;align-items:center">
+            <span class="act-badge deployed">DEPLOYED</span>
+            <span style="font-size:13.5px">Schema markup deployed to mycoffeeshop.com</span>
+          </div>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--text3);white-space:nowrap">2h ago</span>
+        </div>
+        <div class="act-log-row">
+          <div style="display:flex;align-items:center">
+            <span class="act-badge scanned">SCANNED</span>
+            <span style="font-size:13.5px">New page detected on shopbright.io — 3 tags missing</span>
+          </div>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--text3);white-space:nowrap">5h ago</span>
+        </div>
+        <div class="act-log-row">
+          <div style="display:flex;align-items:center">
+            <span class="act-badge added">ADDED</span>
+            <span style="font-size:13.5px">janesmith.design connected successfully</span>
+          </div>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--text3);white-space:nowrap">1d ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUDIT REPORT -->
+<div id="view-audit" class="view">
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sidebar-group">
+        <div class="sidebar-group-label">Main</div>
+        <div class="sidebar-link" onclick="switchTab('dashboard')"><span class="sb-icon">⊞</span> Overview</div>
+        <div class="sidebar-link active"><span class="sb-icon">◎</span> Audit Reports <span class="sb-badge">3</span></div>
+        <div class="sidebar-link"><span class="sb-icon">⚡</span> Deploy Tags</div>
+        <div class="sidebar-link"><span class="sb-icon">◈</span> Sites</div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="main-header">
+        <div>
+          <div class="main-title">mycoffeeshop.com</div>
+          <div class="main-sub">Scanned 2 hours ago · 47 pages checked</div>
+        </div>
+        <button class="deploy-all">⚡ Deploy all 7 fixes</button>
+      </div>
+
+      <div class="filter-chips">
+        <span class="chip crit">● 7 critical</span>
+        <span class="chip warn">● 4 warnings</span>
+        <span class="chip info">● 2 info</span>
+        <span class="chip pass">● 11 passing</span>
+      </div>
+
+      <div class="audit-2col">
+        <div class="audit-items">
+          <div class="audit-item sel">
+            <div class="sev-dot sev-crit"></div>
+            <div class="audit-body">
+              <div class="audit-tag-label">&lt;meta name="description"&gt;</div>
+              <div class="audit-title-text">Missing meta description on 12 pages</div>
+              <div class="audit-desc-text">Google uses meta descriptions in search results. Missing descriptions reduce click-through rates.</div>
+            </div>
+            <button class="fix-btn fix-deploy">Deploy fix</button>
+          </div>
+          <div class="audit-item">
+            <div class="sev-dot sev-crit"></div>
+            <div class="audit-body">
+              <div class="audit-tag-label">&lt;script type="application/ld+json"&gt;</div>
+              <div class="audit-title-text">No schema markup found anywhere</div>
+              <div class="audit-desc-text">Schema.org structured data helps Google understand your business, products, and content type.</div>
+            </div>
+            <button class="fix-btn fix-deploy">Deploy fix</button>
+          </div>
+          <div class="audit-item">
+            <div class="sev-dot sev-crit"></div>
+            <div class="audit-body">
+              <div class="audit-tag-label">&lt;meta property="og:image"&gt;</div>
+              <div class="audit-title-text">Open Graph image missing sitewide</div>
+              <div class="audit-desc-text">Links shared on Facebook and WhatsApp show no image preview — killing social traffic.</div>
+            </div>
+            <button class="fix-btn fix-deploy">Deploy fix</button>
+          </div>
+          <div class="audit-item">
+            <div class="sev-dot sev-warn"></div>
+            <div class="audit-body">
+              <div class="audit-tag-label">&lt;link rel="canonical"&gt;</div>
+              <div class="audit-title-text">Canonical URLs inconsistent on 5 pages</div>
+              <div class="audit-desc-text">Duplicate content detected. Canonical tags needed to prevent Google ranking penalty.</div>
+            </div>
+            <button class="fix-btn fix-deploy">Deploy fix</button>
+          </div>
+          <div class="audit-item">
+            <div class="sev-dot sev-warn"></div>
+            <div class="audit-body">
+              <div class="audit-tag-label">&lt;meta name="twitter:card"&gt;</div>
+              <div class="audit-title-text">Twitter Card tags missing</div>
+              <div class="audit-desc-text">Links shared on X/Twitter show as plain text with no preview card.</div>
+            </div>
+            <button class="fix-btn fix-deploy">Deploy fix</button>
+          </div>
+          <div class="audit-item">
+            <div class="sev-dot sev-ok"></div>
+            <div class="audit-body">
+              <div class="audit-tag-label">&lt;title&gt;</div>
+              <div class="audit-title-text">Page titles present on all pages</div>
+              <div class="audit-desc-text">All 47 pages have a unique, well-formed title tag within the recommended length.</div>
+            </div>
+            <button class="fix-btn fix-pass">✓ Passing</button>
+          </div>
+          <div class="audit-item">
+            <div class="sev-dot sev-ok"></div>
+            <div class="audit-body">
+              <div class="audit-tag-label">&lt;meta name="robots"&gt;</div>
+              <div class="audit-title-text">Robots meta configured correctly</div>
+              <div class="audit-desc-text">Google is allowed to crawl and index all pages. No accidental blocks detected.</div>
+            </div>
+            <button class="fix-btn fix-pass">✓ Passing</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="detail">
+            <div class="detail-title">Site health score</div>
+            <div class="score-center">
+              <div class="big-num">64</div>
+              <div class="big-num-sub">out of 100</div>
+              <div class="score-progress"><div class="score-fill"></div></div>
+            </div>
+            <table class="breakdown-tbl">
+              <tr><td>Critical issues</td><td style="color:var(--red)">7</td></tr>
+              <tr><td>Warnings</td><td style="color:var(--amber)">4</td></tr>
+              <tr><td>Info</td><td style="color:var(--blue)">2</td></tr>
+              <tr><td>Passing</td><td style="color:var(--green)">11</td></tr>
+              <tr><td>Pages scanned</td><td>47</td></tr>
+            </table>
+            <button class="deploy-all" style="width:100%;justify-content:center;">⚡ Deploy all fixes</button>
+            <div class="snippet-box">
+              <div class="snippet-label">your script</div>
+              <div class="snippet-code">&lt;script src="https://tagpilot.io/s/abc123.js"&gt;&lt;/script&gt;</div>
+              <button class="copy-btn" onclick="this.textContent='copied ✓'">copy script</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ONBOARDING -->
+<div id="view-onboard" class="view">
+  <div class="onboard-wrap">
+    <div style="margin-bottom:36px">
+      <div class="section-eyebrow">getting started</div>
+      <div class="main-title" style="font-size:30px; margin-bottom:6px">Set up your site</div>
+      <div class="main-sub">Takes about 2 minutes. No developer needed.</div>
+    </div>
+
+    <div class="onboard-progress">
+      <div class="prog-step">
+        <div class="prog-num done">✓</div>
+        <div class="prog-label">Account</div>
+      </div>
+      <div class="prog-line done"></div>
+      <div class="prog-step">
+        <div class="prog-num done">✓</div>
+        <div class="prog-label">Scan</div>
+      </div>
+      <div class="prog-line done"></div>
+      <div class="prog-step">
+        <div class="prog-num curr">3</div>
+        <div class="prog-label">Add script</div>
+      </div>
+      <div class="prog-line"></div>
+      <div class="prog-step">
+        <div class="prog-num todo">4</div>
+        <div class="prog-label">Deploy</div>
+      </div>
+    </div>
+
+    <div class="ob-step done">
+      <div class="ob-step-header">
+        <div class="ob-num done">✓</div>
+        <div class="ob-step-title">Account created</div>
+      </div>
+      <p>You're in. Your account is ready.</p>
+    </div>
+
+    <div class="ob-step done">
+      <div class="ob-step-header">
+        <div class="ob-num done">✓</div>
+        <div class="ob-step-title">Website scanned</div>
+      </div>
+      <p>We scanned mycoffeeshop.com and found 7 critical issues. Score: 64/100.</p>
+    </div>
+
+    <div class="ob-step active">
+      <div class="ob-step-header">
+        <div class="ob-num curr">3</div>
+        <div class="ob-step-title">Paste your script — takes 2 minutes</div>
+      </div>
+      <p>Copy the script below and paste it into your website's Custom Code or Header Code settings box. Every major platform has this option.</p>
+
+      <div class="snippet-box" style="margin-bottom:14px">
+        <div class="snippet-label">copy this one line</div>
+        <div class="snippet-code">&lt;script src="https://tagpilot.io/s/abc123.js"&gt;&lt;/script&gt;</div>
+        <button class="copy-btn" onclick="this.textContent='copied ✓'">copy to clipboard</button>
+      </div>
+
+      <div class="platform-list">
+        <div class="platform-row"><span class="platform-name">WordPress</span><span class="platform-where">Appearance → Theme → header.php</span></div>
+        <div class="platform-row"><span class="platform-name">Shopify</span><span class="platform-where">Online Store → Themes → Edit Code</span></div>
+        <div class="platform-row"><span class="platform-name">Wix</span><span class="platform-where">Settings → Custom Code → Head</span></div>
+        <div class="platform-row"><span class="platform-name">Squarespace</span><span class="platform-where">Settings → Advanced → Code Injection</span></div>
+        <div class="platform-row"><span class="platform-name">Webflow</span><span class="platform-where">Project Settings → Custom Code → Head</span></div>
+        <div class="platform-row"><span class="platform-name">Any custom site</span><span class="platform-where">Open HTML file → paste inside &lt;head&gt;</span></div>
+      </div>
+    </div>
+
+    <div class="ob-step">
+      <div class="ob-step-header">
+        <div class="ob-num todo">4</div>
+        <div class="ob-step-title">Deploy your first fix</div>
+      </div>
+      <p>Once the script is live, go to your audit report and click Deploy. Your tags will go live in seconds.</p>
+      <button class="deploy-all" onclick="switchTab('audit')">Go to audit report →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(name) {
+  const names = ['landing','dashboard','audit','onboard'];
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', names[i] === name));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-'+name));
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
